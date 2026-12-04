@@ -31,14 +31,15 @@ object Vless {
             stream.put(
                 "wsSettings", JSONObject()
                     .put("path", q["path"] ?: "/")
-                    .put("headers", JSONObject().put("Host", hostHeader))
+                    .put("host", hostHeader)
             )
         }
         if (sec == "tls") {
+            // Xray >= 26 tidak lagi mendukung allowInsecure; verifikasi sertifikat via SNI.
             stream.put(
                 "tlsSettings", JSONObject()
                     .put("serverName", q["sni"].takeUnless { it.isNullOrEmpty() } ?: hostHeader)
-                    .put("allowInsecure", true)
+                    .put("fingerprint", q["fp"].takeUnless { it.isNullOrEmpty() } ?: "chrome")
             )
         }
 
